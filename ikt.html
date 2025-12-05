@@ -1,0 +1,3527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Quiz Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+ .bg-video {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  min-width: 100vw;
+  min-height: 100vh;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  z-index: -2;
+}
+
+
+.blur-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  backdrop-filter: blur(6px);
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: -1;
+}
+
+            body {
+                         background-size: cover;
+            color: #000000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+             margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+                    }
+        
+        .blur-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backdrop-filter: blur(3px);
+            background-color: rgba(255, 254, 254, 0.6);
+            z-index: -1;
+        }
+      .container {
+    width: 90%;
+    max-width: 800px;
+    backdrop-filter: blur(25px);
+    border-radius: 15px;
+    padding: 30px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4); /* dəyişdi */
+    position: relative;
+    overflow: hidden;
+}
+
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        .quiz-container {
+            display: none;
+        }
+        
+       .question-container {
+    margin-bottom: 25px;
+    backdrop-filter: blur(20px);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.4); /* dəyişdi */
+}
+
+        
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+       .option-btn {
+    background: rgba(255, 255, 255, 0.2); /* blur effekti üçün açıq fonda */
+    backdrop-filter: blur(8px); /* əlavə olundu */
+    border: none;
+    border-radius: 8px;
+    padding: 15px;
+    color: #000000;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4); /* dəyişdi */
+}
+
+        .option-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.4); /* dəyişdi */
+}
+
+        
+      .option-letter {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 30px;
+    margin-right: 15px;
+    font-weight: bold;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3); /* dəyişdi */
+}
+
+        
+      .timer-container {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.4); /* dəyişdi */
+}
+
+        
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            width: 100%;
+            transition: width 1s linear;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-next {
+            background: #4CAF50;
+            color: white;
+            display: none;
+        }
+        
+        .btn-next:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            font-size: 1.2rem;
+            padding: 15px 40px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-start:hover {
+            background: linear-gradient(135deg, #45a049, #1B5E20);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.4);
+        }
+        
+        .result-container {
+            text-align: center;
+            display: none;
+        }
+        
+        .result-container h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #4CAF50;
+        }
+        
+        .score {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+        
+        .progress {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #ccc;
+        }
+        
+        .correct {
+            background: rgba(76, 175, 80, 0.3) !important;
+            border: 2px solid #4CAF50 !important;
+        }
+        
+        .incorrect {
+            background: rgba(244, 67, 54, 0.3) !important;
+            border: 2px solid #f44336 !important;
+        }
+        
+        .selected {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .question {
+                font-size: 1.1rem;
+            }
+            
+            .option-btn {
+                padding: 12px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<video class="bg-video" autoplay muted loop>
+    <source src="okean.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+<body>
+     <div class="blur-background"></div>
+    <div class="container">
+       
+        <div class="start-container">
+            <button class="btn btn-start" id="start-btn">Start Quiz</button>
+        </div>
+        
+        <div class="quiz-container" id="quiz-container">
+            <div class="progress" id="progress">Question 1 of 10</div>
+            <div class="timer-container">
+                <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            <div class="question-container">
+                <div class="question" id="question"></div>
+                <div class="options-container" id="options-container"></div>
+            </div>
+            <div class="controls">
+                <button id="manual-next-btn" class="manual-next-btn">Növbəti sual</button>
+                <button id="stop-timer-btn" class="btn">Stop Timer</button>
+
+            </div>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <h2>Quiz Completed!</h2>
+            <div class="score" id="score"></div>
+            <button class="btn btn-start" id="restart-btn">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // All 250 questions
+       const questions = 
+
+[
+  {
+    "question": "Fərdi kompüterlərin hansı növləri var?\n1-super kompüterlər 2-Masaüstü kompüterlər 3-Cib kompüterləri 4-Planşet kompüterlər 5-Mini kompüterlər 6-Noutbook kompüterlər",
+    "options": [
+      "1,2,3,5",
+      "4,5,6",
+      "2,3,4,6",
+      "1,5"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Fərdi kompüter hansı qurğu olmadan işləyə bilməz?\n1-Klaviatua 2-Rom 3-Mous 4-Printer 5-CPU 6-Səs kartı 7-LPT port 8-LAN port",
+    "options": [
+      "1,3,5",
+      "2,5,7,8",
+      "2,5",
+      "1,2,3,5"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Kompüterin məhsuldarlığı (onun işinin sürəti nədən ) nədən asılıdır?",
+    "options": [
+      "Prosessorun takt tezliyindən",
+      "Gərginlikdən",
+      "Kompüterin ölçüsündən",
+      "Əmrlərdən"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Prosessor verilənləri hansı say sistemində emal edir?",
+    "options": [
+      "İkilik",
+      "Səkkizlik",
+      "Onaltılıq",
+      "Onluq"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Məntiqi dəyişənlər hansı qiymətləri ala bilər?",
+    "options": [
+      "doğru,yalan",
+      "0,1,2",
+      "0,2",
+      "-1,1"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Kompüter istifadə oluna bilər: 1) Prosessorsuz 2) Printersiz 3) Plottersizz 4) CD yaddaşsız 5) Daimi yaddaşsız",
+    "options": [
+      "2,3,4",
+      "1,5",
+      "1,2,3,4",
+      "2,5"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Hansı qurğu təsviri electron formada kompyuterə daxil nedir?",
+    "options": [
+      "Printer",
+      "Scaner",
+      "Projektor",
+      "Plotter"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Klaviatura nədir?",
+    "options": [
+      "Simvolları və müxtəlif funksiyaları daxil edən qurğular",
+      "Əks etdirən dialoq qurğusudur",
+      "İnformasiyanı kompyuterdən xaric edən qurğular",
+      "Rəqəmləri daxil edən qurğular"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Təsdiqetmə düyməsi hansıdır?",
+    "options": [
+      "Esc",
+      "Enter",
+      "Backspace",
+      "Shift"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Aşağıdakılardan hansı cədvəl redaktorudur?",
+    "options": [
+      "Ms Acces",
+      "Ms Power Point",
+      "Ms Word",
+      "Ms Excel"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Exceldə yaradılmış sənəd necə adlanır?",
+    "options": [
+      "Kitab",
+      "Dəftər",
+      "Sətr",
+      "Vərəq"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Cədvəlin əsas struktur elementi necə adlanır?",
+    "options": [
+      "Xətkeş",
+      "Xana",
+      "Sətir",
+      "Sütun"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Xanada düstur yazmaq üçün hansı simvoldan istifadə olunur?",
+    "options": [
+      "+",
+      "=",
+      "\\",
+      "-"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İlk hesablayıcı qurğu nə olmuşdur?",
+    "options": [
+      "Saat",
+      "Mexaniki kalkulyator",
+      "Cəmləyici saat",
+      "Abak"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Enter düyməsinin təyinatı nədir?",
+    "options": [
+      "Təsdiqetmə düyməsidir",
+      "Kursordan sağdakı simvolları silir",
+      "Sonuncu əmri ləğv edir",
+      "Məlumat pəncərəsini açır"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Əməliyyat sistemlərini seçin: 1. Windows 2. MS DOS 3. Word 4. Excel 5. Promt 6. Access 7. Android 8. Linux",
+    "options": [
+      "2,5,7",
+      "1,3,6,8",
+      "1,2,7,8",
+      "1,2,5,6"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "1qovluqda neçə fayl yerləşdirmək olar?",
+    "options": [
+      "5",
+      "10",
+      "255",
+      "Xarici yaddaşın tutumundan asılıdır"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Qovluğun daxilində qovluq yaratmaq mümkündürmü?",
+    "options": [
+      "Mümkündür",
+      "Mümkün deyil",
+      "Bəzi hallarda",
+      "Heç biri"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Birinci mexaniki kalkulyatoru hansı alim yaratmışdır?",
+    "options": [
+      "CON FON NEYMAN",
+      "CARL BEBBİC",
+      "VİLHEM LEYBNİS",
+      "BLEZ PASKAL"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Word proqramı ilə nələr etmək olar? 1-Sadə mətnlər hazırlamaq 2-Mürəkkəb mətnlər hazırlamaq 3-Animasiyalar hazırlamaq 4-Təsvir yaratmaq 5-Mətnlər redaktə etmək 6-Mətnləri formatlaşdırmaq 7-Mətnlərə səs effekti vermək",
+    "options": [
+      "1,5,6",
+      "1,2,5,6",
+      "3,4,6",
+      "1,3,5"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "MS Word-də mətn yazarkən ENTER düyməsinin sıxılması nəyi bildirir?",
+    "options": [
+      "Cümlələr arası boşluğu",
+      "Yeni sütunun əvvəlini",
+      "Abzasın əvvəlini",
+      "Yeni səhifənin əvəlini"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Kursoru növbəti səhifəyə keçirmək üçün hansı düymə və ya düymələr sıxılmalıdır?",
+    "options": [
+      "Tab",
+      "Ctrl+Enter",
+      "Shift+Enter",
+      "Enter"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Kursoru növbəti abzasa keçirmək üçün hansı düymə və yaxud düymələr sıxılmalıdır?",
+    "options": [
+      "Tab",
+      "Tab+Enter",
+      "Shift+Enter",
+      "Enter"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Sənəddə sözlərin altından qırmızı dalğalı xəttin çəkilməsi nəyi göstərir?",
+    "options": [
+      "Qrammatik səhvi",
+      "Orfoqrafik səhvi",
+      "Leksik səhvi",
+      "Mətnin tam olmadığını"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Aşağıdakılardan hansı mətnin formatlaşdırılmasına aid deyil?",
+    "options": [
+      "Mətnin rənginin dəyişdirilməsi",
+      "Mətnin qalın yazılması",
+      "Mətnə effektlkər vermək",
+      "Mətnə obyekt əlavə etmək"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Sənəddə sözlərin altından yaşıl dalğalı xəttin çəkilməsi nəyi göstərir?",
+    "options": [
+      "Qrammatik səhvi",
+      "Orfoqrafik səhvi",
+      "Mətnin ingilis dilində yoxlanıldığını",
+      "Leksik səhvi"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Kompüterlər nəyə görə nəsillərə bölünür?",
+    "options": [
+      "Xarici görünüşünə",
+      "Element bazasına",
+      "Hesablama sisteminə",
+      "Yaddaşının tutumuna"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "On altılıq say sistemində neçə rəqəm var?",
+    "options": [
+      "9",
+      "16",
+      "10",
+      "15"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Rum rəqəmləri ilə yazılmış LX ədədi onluq say sistemində neçəyə bərabərdir?",
+    "options": [
+      "60",
+      "50",
+      "70",
+      "55"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Rum say sistemində verilmiş MDCXCVII ədədi nəyə bərabərdir?",
+    "options": [
+      "1517",
+      "1982",
+      "1697",
+      "2567"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "1294 ədədi rum rəqəmləri ilə necə təsvir edilir?",
+    "options": [
+      "MMCCLXXXXIV",
+      "MMCXLV",
+      "CMLXV",
+      "MCCXCIV"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "589 ədədinin rum rəqəmləri ilə təsviri necədir?",
+    "options": [
+      "DCXX",
+      "DXXCIX",
+      "DXXCX",
+      "DLXXXIX"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Rum rəqəmləri hansı say sisteminin elementidir?",
+    "options": [
+      "İkili",
+      "Mövqesiz",
+      "Mövqeli",
+      "Onluq"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Analtik maşın yaratmaq ideyasını hansı alim vermişdir?",
+    "options": [
+      "QOVARD EYKEN",
+      "CORC BULL",
+      "CARL BEBBİC",
+      "BLEZ PASKAL"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Sənaye cəmiyyətindən informasiya cəmiyyətinə keçmək üçün şərait neçənci əsrdə yarandı?",
+    "options": [
+      "XIX",
+      "XVII",
+      "XX",
+      "XXI"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "ASCİİ-nin birinci versiyası neçənci ildə yaradılmışdır?",
+    "options": [
+      "1968",
+      "1948",
+      "2007",
+      "1963"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Fərdi kompyuterlər neçənci nəsildə yaranmışdır?",
+    "options": [
+      "Inəsil",
+      "IInəsil",
+      "IIInəsil",
+      "IV nəsil"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Əməliyyat sistemi nədir?",
+    "options": [
+      "Fərdi kompyuterə qurulmuş tətbiqi proqramdır",
+      "FK ilə istifadəçi arasında interfeysi təqdim edən və FK-in resurslarını idarə edən sistemdir",
+      "Qrafik interfeysli proqram mühitidir",
+      "Ofis proqramıdır"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Əməliyyat sisteminin əsas funksiyalarına daxil deyil?",
+    "options": [
+      "Kompyuterin resurslarının idarə olunması",
+      "EHM üçün proqramın hazırlanması",
+      "Fayl strukturunun təşkili",
+      "İstifadəçi ilə dialoqun təmin olunması"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Əməliyyat sistemləri hansılardır?",
+    "options": [
+      "Windows vista, Winanp, MS EXCEL",
+      "MS DOS, Unix, MS Access",
+      "MS DOS ,WindowsXp ,MS Excel",
+      "OS/2, UNIX, MS DOS,Windows vista"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Faylın adınfakı ikinci hissə önəyi bildirir?",
+    "options": [
+      "Faylın tipini",
+      "Fayla qoyulan ixtiyari adı",
+      "Faylın ölçüsünü",
+      "Heç bir mənası yoxdur"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Yaddaşın müəyyən hissəsində bir ümumi ad altında saxlanılan verilənlər yığınına aşağıdakı adlardan biri verilir:",
+    "options": [
+      "Qovluq",
+      "Klaster",
+      "Proqram",
+      "Fayl"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Windows əməliyyat sistemində pəncərələr üzərində icra olunan əsas əməliyyatlar: açmaq,bağlamaq,pəncərəni bütün ekrana açmaq . Daha hansı?",
+    "options": [
+      "Pəncərənin ölçülərini dəyiışdirmək",
+      "Tapşırıq panelində düymə şəklində yığmaq",
+      "Yerini dəyişdirmək",
+      "Bütün cavablar doğrudur"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Hansı pəncərə növü mövcud deyil?",
+    "options": [
+      "Qovluq pəncərəsi",
+      "Kömək pəncərəsi",
+      "Proqram pəncərəsi",
+      "Tapşırıqlar pəncərəsi"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Aşağıdakı əmrlərdən hansıları Word mətn redaktorunun \"HOME\" menyusuna daxil deyildir?",
+    "options": [
+      "Styles",
+      "Font",
+      "Editing",
+      "Undo"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Word redaktorunda standart halda şriftin ölçüləri hansı intervalda dəyişir?",
+    "options": [
+      "12-48",
+      "1-14",
+      "14-72",
+      "8-72"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Ms Excel sistemində xana nə deməkdir?",
+    "options": [
+      "Mətn",
+      "Proqram",
+      "Sətir",
+      "Sətir və sütunun kəsişməsi"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Excel 2010 proqramında hansı tab vasitəsi ilə cədvələ yeni sətir əlavə etmək olar?",
+    "options": [
+      "İnsert",
+      "Home",
+      "View",
+      "File"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Excel proqramında bir xana daxilində alt sətirə keçid etmək üçün hansı düymələrdən istifadə edilir?",
+    "options": [
+      "Enter",
+      "Ctrl+ Enter",
+      "Shift+Enter",
+      "Alt+ Enter"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Verilənlər bazası nədir?",
+    "options": [
+      "Strukturu konkret sxemə uyğun gələn verilənlər yığımıdır",
+      "Strukturu müxtəlif sxemə uyğun gələn verilənlər yığınıdır",
+      "Hər hansı bir obyekt haqqında biliklər toplusudur",
+      "Hər hansı bir obyektin strukturu haqqında biliklər toplusudur"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Verilənlərin struktur modellərində hansı tip modellərdən istifadə olunmur?",
+    "options": [
+      "İyerarxik",
+      "Şəbəkə",
+      "Forma",
+      "Relyasiya"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Verilənlər bazasında cədvəl həm də belə adlanır:",
+    "options": [
+      "Tənasüb",
+      "Hasil",
+      "Nisbət",
+      "Cəm"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Başlıca açar nədir?",
+    "options": [
+      "Cədvəldə birinci sahə",
+      "Verilənlər bazasında cədvəlləri bir-biri ilə əlaqələndirən pəncərə",
+      "Cədvəlin adı",
+      "Cədvəldə yazıları birmənalı təyin edən sahə"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Verilənlər bazası idarəetmə sistemlərinin əsas funksiyaları hansılardır? 1-Verilənlər bazasının strukturunun yaradılmasını 2-Bazanın verilənlərlə doldurulmasını 3-Bazada olan verilənlərin redaktəsini 4-İnformasiyanın vizuallaşdırılmasını",
+    "options": [
+      "1,2,3,4",
+      "2,3,4",
+      "1,3,4",
+      "1,2"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Verilənlər bazalarında hansı sahələr unikal sahələr adlanır?",
+    "options": [
+      "Unikal ad daşıyan sahə",
+      "Qiyməti avtomatik artma xüsusiyyətinə malik sahə",
+      "Qiyməti təkrarlana bilməyən sahə",
+      "Qeyri-məhdud ölçüyə malik olan sahə"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Verilənlər bazasının idarəetmə sistemi VBİS nədir?",
+    "options": [
+      "Xarici qurğularda yerləşən fayl oxuyan və yazan proqramlar yığımıdır",
+      "elə proqram təminatıdır ki,onun vasitəsilə istifadəçi verilənlər bazasını təyin edə ,yarada,qoruya və ona müraciəti nəzarət edə bilər",
+      "Verilənlər bazasını arxivləşdirən və surətini çıxara bilən proqramlar yığımıdır",
+      "Kənar müraciətdən faylı qoruya bilən proqramlar yığımıdır"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "MS Word nədir?",
+    "options": [
+      "Cədvəl prosessorudur",
+      "Mətn prosessorudur",
+      "Qrafik redaktordur",
+      "Sistem proqramıdır"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Aşağıdakı bəndlərdə verilən proqramlardan biri kiçik həcmli mətnlər hazırlamaq üçündür?",
+    "options": [
+      "Wordpad",
+      "Paint",
+      "MS Word",
+      "Power point"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Lokal şəbəkə qısaca olaraq belə yazılır?",
+    "options": [
+      "MAN",
+      "WAN",
+      "CAN",
+      "LAN"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Şəbəkədə informasiya mübadiləsi hansı qurğunun hesabına aparılır?",
+    "options": [
+      "İşçi stansiya",
+      "Kabellər",
+      "Server",
+      "Protokollar"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Lokal şəbəkələr arasında əlaqəni təmin edən və interfeys vasitəsilə qlobal şəbəkəni idarə edən qurğu necə adlanır?",
+    "options": [
+      "Marşrutlaşdırma",
+      "Çevirici",
+      "Körpü",
+      "Konsentrator"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Körpü nədir?",
+    "options": [
+      "Kanal səviyyəsində eyni protokola malik olan şəbəkələr arasında əlaqə yaradır",
+      "Şəbəkə səviyyəli protokollara malik olan şəbəkələrdir",
+      "İki kompüteri birləşdirən əlaqə qurğusudur",
+      "Adapterdir"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Şəbəkə nömrələri eyni olan kompüterləri birləşdirmək üçün istifadə edilir:",
+    "options": [
+      "HUB",
+      "Switch",
+      "Router",
+      "Bridge"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Şlüzün əsas təyinatı nədir?",
+    "options": [
+      "Eyni protokollarla işləyən lokal şəbəkələri əlaqələndirmək",
+      "Lokal şəbəkələrlə qlobal şəbəkələri əlaqələndirmək",
+      "Əlaqələndirici proqramların və serverlərin bağlantısını təmin etmək",
+      "Lokal şəbəkələrdə verilənlərin saxlanmasını təmin etmək"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Verilən variantlardan hansı topologiyadır?",
+    "options": [
+      "Halqavari",
+      "Ulduz",
+      "Şin",
+      "Ağacvari"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "\"Binary digit\" nədir?",
+    "options": [
+      "Bayt",
+      "Bit",
+      "Meqabit",
+      "Kilobayt"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Unicode sistemində neçə kod vardır?",
+    "options": [
+      "128",
+      "1024",
+      "256",
+      "65536"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "ASCİİ kod sistemində neçə kod vardır?",
+    "options": [
+      "128",
+      "1024",
+      "256",
+      "25"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Lokal şəbəkələr arasında əlaqəni təmin edən və interfeys vastəsilə qlobal şəbəkəni idarə edən qurğu necə adlanır?",
+    "options": [
+      "Çevirici",
+      "Körpü",
+      "Konsentrator",
+      "Marşrutlaşdırma"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "HUB nədir?",
+    "options": [
+      "Keş yaddaşdır",
+      "Şəbəkə proqram təminatıdır",
+      "USB portudur",
+      "Bir neçə şəbəkə qurğusunu qoşmaq üçün istifadə olunan qurğudur"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Şəbəkə kartı nədir?",
+    "options": [
+      "Şəbəkədə bir neçə kompüterin bir-birinə bağlanmasını təmin edən xüsusi proqram",
+      "Kompüterin şəbəkəyə bağlanmasını təmin edən xüsusi aparat qurğusu",
+      "Şəbəkədə ümumi resurslardan birgə istifadə üçün xüsusi idarəetmə sistemi",
+      "Lokal şəbəkədə kompüterlərin əlaqəsi üçün parol"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Wİ-Fİ nədir?",
+    "options": [
+      "Uzaq məsafəli kompüter arasında əlaqə yaratmaq üçün istifadə olunan texnologiya",
+      "Kompüterlərin kabellə birləşməsi üçün istifadə olunan texnologiya",
+      "Kompüterlərin simsiz birləşməsi üçün istifadə olunan texnologiya",
+      "Kompüterlə mobil telefon arasında əlaqə yaratmaq üçün istifadə olunan texnologiya"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Telefon xəttinin və mobil rabitənin mövcud olmadığı zaman hansı internetə qoşulma üsulundan istifadə edilir?",
+    "options": [
+      "ADSL",
+      "Mobil rabitə",
+      "Peyk rabitəsi",
+      "Dial up"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Ölkəmizin internet domen adı hansıdır?",
+    "options": [
+      ". com",
+      ". edu",
+      ". az",
+      ". gov"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Elekton poçtun digər adı nədir?",
+    "options": [
+      "e-kart",
+      "e-ticarət",
+      "e-mail",
+      "e-server"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Elekton poçta daxil olmaq üçün nə tələb olunur?",
+    "options": [
+      "İstifadəçinin adı və parolu",
+      "İstifadəçinin adı",
+      "İstifadəçinin haqqında şəxsi məlumatlar",
+      "Heç bir məhdudiyyət qoyulmur"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Elekton poçtda tema bölməsi doldurulmasa nə baş verir?",
+    "options": [
+      "E-mail ünvana çatmır",
+      "Tema bölməsinin hökmən doldurulması tələb olunur",
+      "Elekton poçtda tema adlanan bölmə yoxdur",
+      "E-mail problemsiz ünvana çatır"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Əgər elekton poçt vasitəsi ilə məktub göndərən zaman göndərilən şəxsin ünvanı səhv yazılıbsa nə baş verəcək?",
+    "options": [
+      "E-mail ünvana çatmır",
+      "Tema bölməsinin hökmən doldurulması tələb olunur",
+      "Məktub səhv barədə mesajla geri qayıdacaq",
+      "E-mail problemsiz ünvana çatır"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Antivirus nədir?",
+    "options": [
+      "Əməliyyat sistemi ilə birlikdə yüklənən proqram",
+      "İnternetdə və lokal şəbəkədə yayılan ziyanverici proqram",
+      "kompüterdə olub,başqasının məlumatlarını məhv edən proqram",
+      "Kompüterdə virusların axtarışın aşkarlayıb məhv edən proqram"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Antivirus proqramı hansıdır?",
+    "options": [
+      "Python",
+      "Kompilyator",
+      "Kaspersky",
+      "MS Access"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İlk cəmləyici maşın kim tərəfindən hazırlanmışdsır?",
+    "options": [
+      "Blez Paskal",
+      "Vilhelm Leybnis",
+      "Carl Bebbic",
+      "Con Fon Neyman"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "İlk universal kompüter necə adlanırdı?",
+    "options": [
+      "Minsk",
+      "Besm",
+      "Eniac",
+      "Dell"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Analitik maşın ideyasını kim irəli sürmüşdür?",
+    "options": [
+      "Con Fon Neyman",
+      "Nobert Vinner",
+      "Vilhelm Leybnis",
+      "Carl Bebbic"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Mikroprosessor nədir?",
+    "options": [
+      "Xarici yaddaş qurğusudur",
+      "Hesab və məntiq əməliyyatlarını yerinə yetirən və kompüterin ümumi işini idarə edən qurğudur",
+      "Kompüterin yaddaşında olan informasiyanı çap edən qurğudur",
+      "Kağız üzərində olan informasiyanı kompüterin yaddaşına köçürən qurğudur"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "III nəsil kompüterlərin element bazasını nə təşkil edir?",
+    "options": [
+      "Elekton lampalar",
+      "İnteqral sxemlər",
+      "Yarımkeçiricilər",
+      "Mikrosxemlər"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Təqdimatın əsasını təşkil edir?",
+    "options": [
+      "Diaqram",
+      "Cədvəl",
+      "Slayd",
+      "Video"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Yeni slayd əlavə etmək üçün hansı kombinasiyadan istifadə edilir?",
+    "options": [
+      "Ctrl+N",
+      "Shift+N",
+      "Shift+M",
+      "Ctrl+M"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Hansı OSİ modelinin səviyyəsi deyil?",
+    "options": [
+      "Fiziki",
+      "Şəbəkə",
+      "Seans",
+      "Texniki"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Dünya informasiya şəbəkəsi necə adlanır?",
+    "options": [
+      "Lokal NET",
+      "Ethernet",
+      "İnternet",
+      "HTML"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İnternetə qoşulmuş kompüterdə nəyin olması vacibdir?",
+    "options": [
+      "İP-ünvanın",
+      "Mausun",
+      "Brauzerin",
+      "Web-serverin"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "E-mail:user-name@int. glassnet. ru İstifadəçi adı hansıdır?",
+    "options": [
+      "glassnet",
+      "user-name",
+      ". ru",
+      "int. glassnet. ru"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Sosial şəbəkələr qrupuna aid olmayanları seçin: 1. Wpan 2. Facebook 3. Telnet 4. Altavista 5. Whatsapp",
+    "options": [
+      "2,4,6",
+      "2,3,5",
+      "1,3,5",
+      "1,2,4"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Mikroprosessorun əsas parametrləri hansılardır?",
+    "options": [
+      "Mərtəbəlilik,takt tezliyi,vaxt",
+      "Əmrlər toplusu,mərtəbəlilik",
+      "Əmrlər toplusu,mərtəbəlilik,takt tezliyi",
+      "Əmrlər toplusu,takt tezliyi,ölçüsü"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Kompüterin sürətini xarakterizə edən göstərici hansıdır?",
+    "options": [
+      "Prosessor",
+      "Operativ yaddaşın həcmi",
+      "Mərtəbəlilik",
+      "Takt tezliyi"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Qlobak şəbəkə nədir?",
+    "options": [
+      "Yalnız bir bina daxilində olan şəbəkə",
+      "Məhdud sahəni əhatə edən şəbəkə",
+      "Beynəlxalq miqyaslı şəbəkə",
+      "Ərazi miqyaslı şəbəkə"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Aşağıdakılardan hansı əməliyyat sistemi deyil? 1-MS Word 2-Linux 3-Safari 4-MS DOS 5-Unix",
+    "options": [
+      "1,3",
+      "4,5",
+      "1,2",
+      "3,5"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Windows sistemində hər hansı obyekt üzərində mausun sağ düyməsini sıxdıqda nə baş verir?",
+    "options": [
+      "Kontekst menyu açılır",
+      "Proqram işə düşür",
+      "Obyekt açılır",
+      "Obyekt seçilir"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Elekton poçt işarəsi hansıdır?",
+    "options": [
+      "@",
+      "&",
+      "$",
+      "!"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Word proqramında sənədi yeni ad altında saxlamaq üçün hansı əmrdən istifadə olunur?",
+    "options": [
+      "Print",
+      "Save",
+      "İnsert",
+      "Save as"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Kompüterin işini idarə edən əsas vasitə nədir?",
+    "options": [
+      "Əməliyyat sistemi",
+      "Mətn redaktoru",
+      "Elektron cədvəl",
+      "Antivirus proqramı"
+    ],
+    "answer": 0
+  },
+  
+  {
+    "question": "Alqoritm sözü hara aliminin adı ilə bağlıdır?",
+    "options": [
+      "Fransız",
+      "Şərq",
+      "Rusiya",
+      "Alman"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İlkin proqram nədir?",
+    "options": [
+      "Əməliyyat sistemlərivə tətbiqi proqram paketləri",
+      "Kompüter dilinə tamamilə səhvsiz çevrilmiş istənilən proqram",
+      "Utilit və drayver proqramları",
+      "Məsələnin həll alqoritmi əsasında seçilən dildə yazılmış proqram"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Kompüterdə həll etmək mümkündür?",
+    "options": [
+      "Həll yolu məlum olan istənilən məsələni",
+      "Həll alqoritmi məlum olmayan istənilən məsəaləni",
+      "İstənilən hesabi və ya məntiqi məsələni",
+      "Əllə həll edilə bilməyən istənilən məsələni"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Ölkəmizin internet domeni hansıdır?",
+    "options": [
+      ".com",
+      ".az",
+      ".edu",
+      ".gov"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformatika sözünün mənası nədir?",
+    "options": [
+      "Latın sözlərindən törəyir əsl mənada “informasiya avtomatikası” deməkdir.",
+      "Fransız sözlərindən törəyir əsl mənada “informasiya avtomatikası” deməkdir.",
+      "Yunan sözlərindən törəyir əsl mənası informasiya deməkdir.",
+      "Fransız sözlərindən törəyir əsl mənası informasiya deməkdir."
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Alqoritmin qrafik təsviri necə adlanır?",
+    "options": [
+      "Blok sxem",
+      "Təbii dillə",
+      "Proqramla",
+      "Rəqəmlərlə"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Gün ərzində marşurut avtobuslarının hərəkəti hansı növ alqoritmə aiddir?",
+    "options": [
+      "Dövri",
+      "Xətti",
+      "Budaqlanan",
+      "Mürəkkəb"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "1028 ədədinin roma say sistemində yazılışını müəyyən edin.",
+    "options": [
+      "XXXXIII",
+      "DDDDXXIII",
+      "CCXXII",
+      "MXXVIII"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Hansı mövqesiz say sistemidir?",
+    "options": [
+      "Onluq",
+      "Rum",
+      "İkilik",
+      "Səkkizlik"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Alqoritm nədir?",
+    "options": [
+      "Yerinə yetirilən məsələnin qoyuluşu",
+      "Verilənlərin nizamlı qaydada təsviri",
+      "Məsələnin şərtlərinin qrafik təsviri",
+      "Məsələlərin lazımı,vacib əməliyyatları ardıcıllığının dəqiq təsviri"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Kompüterin başa düşdüyü dildə yazılmış alqoritm necə adlanır?",
+    "options": [
+      "Xətti",
+      "Cədvəl",
+      "Mətni",
+      "Proqram"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Həftəlik dərs cədvəli hansı növ alqoritmə aiddir?",
+    "options": [
+      "Dövri",
+      "Xətti",
+      "Budaqlanan",
+      "Heç biri"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Budaqlanan alqoritmin hansı növləri var? 1. Tam 2. Sonsuz 3. Müəyyən 4. Diskret 5. Natamam",
+    "options": [
+      "1,5",
+      "2,3,5",
+      "2,4",
+      "1,4"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Alqiritmin qrafik təsviri necə adlanır?",
+    "options": [
+      "Blok sxem",
+      "Təbii dillə",
+      "Şəkillə",
+      "Proqramla"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Ölkəmizin rəsmi dövlət saytları hansıdır?",
+    "options": [
+      ".mil",
+      ".org",
+      ".edu",
+      ".gov"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "İnformasiya sisteminin əsasını nə təşkil edir?",
+    "options": [
+      "Verilənlər bazası",
+      "Menyu",
+      "Elekton cədvəl",
+      "Mətn faylı"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Ardıcıllığı müəyyən edin: 1-Əməliyyat sisteminin yüklənməsi 2-Bios proqramının yüklənməsi 3-Mətn fraqmentinin word sənədinə daxil edilməsi 4-Word proqramının yüklənməsi",
+    "options": [
+      "2,1,3,4",
+      "1,2,4,3",
+      "2,1,4,3",
+      "2,3,1,4"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Faylı Recyle Bin qovluğuna göndərmədən ləğv etmək üçün nə edilir?",
+    "options": [
+      "Shift+Tab sıxılır",
+      "Alt+Shift sıxılır",
+      "Ctrl+Shift sıxılır",
+      "Shift+Delete sıxılır"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Qraf informasiya modelinin əsas elementləri hansılardır?",
+    "options": [
+      "Sətr,sütun",
+      "Piksel,xətt",
+      "Təpə,til",
+      "Səhifə,simvol"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İnformasiya sözünün mənası nədir?",
+    "options": [
+      "İnformasiya, izah, şərh mənasını verən «informatio» yunan sözü olub.",
+      "Məlumat, izah, şərh mənasını verən «informatio» fransız sözündən törəyib.",
+      "İnformasiya termini məlumat, izah, şərh mənasını verən «informatio» latın sözündən törəyir",
+      "İnformasiya məlumat, izah, şərh mənasını verən «informatio» sözündən törəyir."
+    ],
+    "answer": 2
+  },
+  {
+    "question": "MS Access 2010 faylınım genişlənməsi hansıdır?",
+    "options": [
+      ".asc",
+      ".dbs",
+      ".mdb",
+      ".accdb"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Vektor qrafikada obyektlər nədən təşkil olunur?",
+    "options": [
+      "Xəttlərdən",
+      "Pikseldən",
+      "Nöqtələrdən",
+      "Fiqurlardan"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Ən sadə kompüter şəbəkəsində minimum neçə kompüter olmalıdır?",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Daha çox işgüzar şəxslər üçün öz biznes əlaqələrini genişləndirmək məqsədilə istifadə olunan sosial şəbəkə hansıdır?",
+    "options": [
+      "Badoo",
+      "Facebook",
+      "LinkedIn",
+      "Classmates"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Kriptoqrafiya sözünün mənası nədir?",
+    "options": [
+      "Açıq yazı",
+      "Şifrələnmiş yazı",
+      "İmzalanmış yazı",
+      "Gizli yazı"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Mülkiyyət predmeti olan və hüquqi sənədlərlə mühafizə edilən informasiya nə adlanır?",
+    "options": [
+      "Kodlaşdırılmış",
+      "Şifrlənmiş",
+      "Qeyri-dəqiq",
+      "Mühafizə olunan"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Elektron dünyada şəxsiyyəti müəyyənləşdirmə vasitəsi nədir?",
+    "options": [
+      "Şifrələnmiş məlumat",
+      "Elektron sənəd",
+      "Biometrik məlumatlar",
+      "Elektron imza"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Biometrik müdafiə sisteminə nələr aiddir? 1-Paroldan istifadəetmə 2-Gözün qüzehli qişasının şəklinə görə tanıma 3-Antivirus müdafiəsi 4-Verilənlərin fiziki müdafiəsi 5-Barmaq izlərinə görə tanıma",
+    "options": [
+      "1,2,4",
+      "1,2,5",
+      "2,5",
+      "2,3,4"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Hansı variant informasiya modelinə aid deyil?",
+    "options": [
+      "Qum üzərində yazılar",
+      "Qatarların hərəkət sxemi",
+      "Parkda olan heykəl",
+      "Excel proqramında cədvəl"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Antivirus proqramı hansıdır?",
+    "options": [
+      "Python",
+      "Kompilyator",
+      "Kaspersky",
+      "MS Access"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Elektron imza texnologiyasının hansı funksiyaları var? 1-Tamlıq 2-Sənədi göndərən şəxsin sənədi inkar edə bilməməsi 3-Məxfilik 4-Sənədi qəbul edən şəxsdsənədi inkar edə bilməsi",
+    "options": [
+      "1,2,3",
+      "2,3,4",
+      "2,4",
+      "1,4"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Verilən fikirlərdən biri doğrudur.",
+    "options": [
+      "Ən ziyanlı virus növlərindən biri detektorlar adlanır.",
+      "Viruslar kompüterin aparat təminatını məhv edə bilir.",
+      "Biometrik mühafizə vasitələri saxtalaşdırıla və itirilə bilər.",
+      "Virusların məhv edilməsi üçün antivirus proqramları lazımdır"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Kompüterin virusa yoluxmasını bildirən əlamətlərdən deyil.",
+    "options": [
+      "Sərt diskə tez –tez müraciət",
+      "Sistem blokun öz özünə açılıb bağlanması",
+      "Fayl və qovluqların dəyişdirilməsi",
+      "CD/DVD disksürənin öz-özünə açılması"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnternet şəbəkəsində ünsiyyət zamanı qəbul olunmuş müəyyən qaydalara nə deyilir?",
+    "options": [
+      "Protokol",
+      "Şəbəkə etikası",
+      "Alqoritm",
+      "Kabel"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Hansı proqram təminatı Microsoft Office paketinin tərkibinə daxildir?",
+    "options": [
+      "SQL Server",
+      "Promt",
+      "Access",
+      "Heç biri"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "MS Access-də yaradılan faylın genişlənməsi hansıdır?",
+    "options": [
+      ".lnk",
+      ".xls",
+      ".tiff",
+      ".mdb"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Cədvəl konstruktoru nə üçün istifadə olunur?",
+    "options": [
+      "Cədvəlin strukturunu müəyyən etmək üçün",
+      "Bazanın verilənlərinin seçilməsi və emalı üçün",
+      "Bazanın verilənlərinin daxil olunması və onlara baxış üçün",
+      "Əmrlər qrupunun avtomatik yerinə yetirilməsi üçün"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Bir və ya bir neçə əməliyyatın çoxlu sayda təkrar olunması halında hansı alqoritmdən istifadə olunur?",
+    "options": [
+      "Xətti",
+      "Budaqlanan",
+      "Şərt",
+      "Dövr"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Ölkəmizin rəsmi dövlət saytları hansıdır?",
+    "options": [
+      ".org",
+      ".com",
+      ".edu",
+      ".gov"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Dövri alqoritmlərdə təkrarlanan operatorlar nə adlanır?",
+    "options": [
+      "Dövrün şərti",
+      "Dövrün gövdəsi",
+      "Dövrün sonu",
+      "Dövrün parametri"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "MS excel 2010-da sütun necə seçilir?",
+    "options": [
+      "Sətir və sütun sərlövhələrinin kəsişməsində yerləşən düyməni sıxmaqla",
+      "Sətrin sərlövhəsində mausun düyməsini sıxmaqla",
+      "Sətir sərlövhələrinin kəsişməsində yerləşən düyməni sıxmaqla",
+      "Sütunun sərlövhəsində mausun düyməsini sıxmaqla"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Elektron cədvəllərin əsas funksiyası nədir?",
+    "options": [
+      "Qrafik şəklində informasiyanın emalının təşkili",
+      "Verilənlər bazalarının yaradılmasının və emalının təşkili",
+      "Cədvəl şəklində informasiyanın emalının təşkili",
+      "Mətn sənədlərinin yaradılması və təşkili"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Yanaşı olmayan xanaları seçmək üçün hansı düymənin köməyindən istifadə olunur?",
+    "options": [
+      "Alt",
+      "Shift",
+      "Ctrl",
+      "Caps Lock"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Hansı düymə nisbi ünvanlaşmanı mütləqə dəyişər?",
+    "options": [
+      "Tab",
+      "F3",
+      "F4",
+      "F6"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Aşağıda deyilənlərdən biri doğru deyil?",
+    "options": [
+      "Sətirlər natural ədədlərlə nömrələnir",
+      "Sütunlar latın əlifbasının böyük hərfləri ilə nömrələnir",
+      "Xanaya ad vermək olmaz",
+      "Sütunu gizlətmək olar"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Bu pəncərə elementlərindən hansı yalnız MS Excel-ə məxsusdur?",
+    "options": [
+      "Düstur sətri",
+      "Vəziyyət sətri",
+      "Sərlövhə sətri",
+      "Menyu sətri"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Yeni yaradılan fayl susmaya görə hansı ad altında yaddaşda saxlanılır?",
+    "options": [
+      "Book1",
+      "Sheet1",
+      "Excel1",
+      "Table1"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "MS Excel 2010-da Name Box-da nə əks olunur?",
+    "options": [
+      "Cari işçi vərəqin adı",
+      "Aktiv xananın adı",
+      "İş kitabın adı",
+      "Xanaya verilmiş qeyd"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "MS Excel 2010 elektron cədvəlində bir iş vərəqində sütunların maksimal sayı neçədir?",
+    "options": [
+      "256",
+      "65536",
+      "255",
+      "16384"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Mətn redaktoru nədir?",
+    "options": [
+      "Mətn sənədlərinin hazırlanması üçün istifadə olunan tətbiqi proqram təminatı",
+      "Mühasibat məsələlərinin avtomatlaşdırılması üçün istifadə edilən tətbiqi proqram təminatı",
+      "Rəsmlərin hazırlanması üçün istifadə olunan tətbiqi proqram təminatı",
+      "Cədvəl yaradılması üçün istifadə olunan tətbiqi proqram təminatı"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Yazılmış mətnin hərflərini kiçik hərflərə çevirmək üçün nə etmək lazımdır?",
+    "options": [
+      "Bütün mətni seçibF3 klavişini sıxmaq",
+      "Seçmə aparmadan Shift+F3 sıxmaq",
+      "Ctrl+A və Shift+F3",
+      "Mətni seçib müvafiq sayda Shift+F3 sıxmaq"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "MS Word-də sənədə çapdan əvvəl baxmaq üçün hansı ardıcıllığı yerinə yetirmək lazımdır?",
+    "options": [
+      "File/Zoom",
+      "File/Print",
+      "File/Changes",
+      "File/Save as"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "MS Word 2010-da şriftin ölçüsünü dəyişmək üçün hansı lent tabının əmrlərindən istifadə olunur?",
+    "options": [
+      "File",
+      "İnsert",
+      "Home",
+      "Editing"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Ctrl+C kombinasiyasının funksiyası nədir?",
+    "options": [
+      "Kəsmək",
+      "Kopyalamaq",
+      "Yapışdırmaq",
+      "Saxlamaq"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Caps Lock düyməsi nə üçündür?",
+    "options": [
+      "Rəqəmləri aktivləşdirir",
+      "Kursosu sola çəkir",
+      "Böyük hərf rejmini aktivləşdirir",
+      "Sənədi bağlayır"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Ctrl+U düymələr kombinasiyasının funksiyası nədir?",
+    "options": [
+      "Qeyd olunmuş yazıları qalınlaşdırır",
+      "Aktiv pəncərəni açır",
+      "Sonuncu əməliyyatı ləğv edir",
+      "Qeyd olunmuş yazının altından xətt çəkir"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Backspace düyməsi hansı əməliyyatı yerinə yetirir?",
+    "options": [
+      "Kursorun sağındakı simvolu silir",
+      "Kursordan soldakı simvolu silir",
+      "Yeni sətirə keçirə",
+      "Sənədi yadda saxlayır"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "F1,F2,F3........F12 klavişləri necə adlanır?",
+    "options": [
+      "xidməti klavişlər",
+      "funksional kalvişlər",
+      "idarəetmə klavişlər",
+      "hərfrəqəm klaavişləri"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Hansın alqoritmlər yazıldıqları ardıcıllıqla bir dəfə yerinə yetirilir?",
+    "options": [
+      "Dövri,xətti",
+      "Dövri",
+      "Xətti",
+      "Budaqlanan"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Ekran parlaqlığını və gecə işığı rejimini sazlamaq üçün iş masasının hansı əmrindən istifadə etmək lazımdır?",
+    "options": [
+      "View (Görünüş)",
+      "Refresh (Yenilə)",
+      "New (Yeni)",
+      "Display settings (Displey parametrləri)"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Font (Şrift) dialoq pəncərəsi klaviaturadan hansı düymələr kombinasiyası ilə açılır?",
+    "options": [
+      "Ctrl+D",
+      "Ctrl+F",
+      "Shift+F7",
+      "Ctrl+B"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Verilmiş fayllardan hansına MS Word proqramı vasitəsilə baxmaq mümkün deyil?",
+    "options": [
+      "Fayl1.doc",
+      "Fayl2.rtf",
+      "Fayk3.doc",
+      "Fayl5.accdb"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "RGB modelində əsas rənglər hansıdır?",
+    "options": [
+      "Ağ, qara",
+      "Göy,yaşıl",
+      "Ağ,qırmızı",
+      "Göy,yaşıl,qırmızı"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Aşağıdakılardan hansı axtarış sistemi deyil?",
+    "options": [
+      "hotmail.com",
+      "yahoo.com",
+      "google.az",
+      "yandex.ru"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "İmzanın növünə aid olmayan variantı seçin:",
+    "options": [
+      "Adi əl yazısı",
+      "Mexaniki imza",
+      "Yaş imza",
+      "Daxili imza"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Ən kiçik olçü vahidi hansıdır?",
+    "options": [
+      "Bayt",
+      "Meqabayt",
+      "Kilobayt",
+      "Bit"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Mikroprosessor neçənci ildə yaranıb?",
+    "options": [
+      "1962",
+      "1973",
+      "1968",
+      "1975"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Web –səhifələrin əsas fərqli xüsusiyyəti nədir?",
+    "options": [
+      "Şəkillər",
+      "Makroslar",
+      "Mətnlər",
+      "Hiperistinadlar"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Elektron imza nədir?",
+    "options": [
+      "informasiya mübadiləsinin məqsədlərə uyğunluq xarakteristikasıdır.",
+      "Sənədlərin sensor monitorlar üzərində imzalanmasıdır.",
+      "Elektron dünyada şəxsiyyəti müəyyənləşdirmə vasitəsidir.",
+      "Elektron markerlə çəkilmiş imzadır."
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Ən geniş istifadə olunan əməliyyat sistemi hansıdır?",
+    "options": [
+      "Linux",
+      "Windows",
+      "MacOS",
+      "Android"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Bir kimsənin ,bir sənədin məzmununu görmədən ,bilmədən imzalamasına imkan tanıyan rəqəmsal imza protokoluna deyilir. Bu cür imzada riskli nəticələrlə qarşılaşması mümkündür. Söhbət hansı imza növündən gedir?",
+    "options": [
+      "Vəkalət imzası",
+      "Kor imza",
+      "Mexaniki imza",
+      "Tələ imza"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Elektron imzanın növləri hansılardır? 1. mexaniki imza 2. tələ imza 3. kor imza 4. nəm imza 5. inkar edilə bilməyən imza 6. adi imza 7. vəkalət imzası",
+    "options": [
+      "2,3,4,6",
+      "1,4,5,6",
+      "2,3,5,7",
+      "1,2,3,7"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İnformasiya texnologiyaları nəyi əhatə edir?",
+    "options": [
+      "Yalnız kompüterlərin işini",
+      "Yalnız məlumatların emalını",
+      "Məlumatların toplandığı, saxlanıldığı və emal edildiyi bütün sistemləri",
+      "Yalnız proqram təminatını"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Əməli yaddaş nədir?",
+    "options": [
+      "Statik əməli yaddaş",
+      "İxtiyari müraciətli yaddaş",
+      "Oxumaq üçün istifadə olunan yaddaş",
+      "Dinamik ixtiyari müraciətli yaddaş"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Məlumatların emalı nə deməkdir?",
+    "options": [
+      "Məlumatların yalnız saxlanması",
+      "Məlumatların toplanması və mübadiləsi",
+      "Məlumatların statistik analizinin aparılması",
+      "Məlumatların istifadəyə verilməsi üçün dəyişdirilməsi"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Kompüter şəbəkələri nə məqsədlə istifadə olunur?",
+    "options": [
+      "Sadece kompüterlərin fiziki birləşdirilməsi",
+      "İnternetə qoşulmuş cihazlar arasında məlumat mübadiləsi aparmaq",
+      "Yalnız məlumatların təhlükəsizliyini təmin etmək",
+      "Kompüterlərin müəyyən tapşırıqları yerinə yetirməsi"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiya texnologiyasında \"Big Data\" nəyi ifadə edir?",
+    "options": [
+      "Yalnız böyük həcmdə verilənlərin saxlanması",
+      "Çox böyük həcmdə, mürəkkəb və tez dəyişən verilənlər",
+      "Kiçik və sadə verilənlər",
+      "Yalnız strukturlaşdırılmamış verilənlər"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Əməliyyat sisteminin əsas funksiyası nədir?",
+    "options": [
+      "Yalnız proqram təminatını qorumaq",
+      "Kompüterin resurslarını idarə etmək və proqramları işə salmaq",
+      "Məlumatları şifrələmək",
+      "Yalnız məlumatların saxlanmasını təmin etmə"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "\"URL\" açılımı nədir?",
+    "options": [
+      "Uniform Resource Locator",
+      "User Registration Language",
+      "Universal Resource Locator",
+      "Unilateral Resource Locator"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Daimi yaddaş nədir?",
+    "options": [
+      "Statik əməli yaddaş",
+      "Dinamik ixtiyari müraciətli yaddaş",
+      "Oxumaq üçün istifadə olunan yaddaş",
+      "İxtiyari müraciətli yaddaş"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İnternet ilk dəfə harda yaranıb?",
+    "options": [
+      "Fransa",
+      "ABŞ",
+      "Almanya",
+      "İngiltərə"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiya texnologiyasında \"AI\" nə deməkdir?",
+    "options": [
+      "Analog İntellekt",
+      "Artificial İnformation",
+      "Artificial Intelligence (Süni İntellekt)",
+      "Automated Integration"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Süni intellektin əsas məqsədi nədir?",
+    "options": [
+      "İnsan beynini təqlid etmək",
+      "Yalnız insanları əvəz etmək",
+      "Hər hansı bir tapşırığı yerinə yetirmək",
+      "Avtomatlaşdırılmış sistemləri idarə etmək"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Elektron imzanın istifadəsinin əsas üstünlüyü nədir?",
+    "options": [
+      "Rəqəmsal sənədlərin təhlükəsiz şəkildə imzalanması",
+      "Yalnız məlumatların fiziki mühafizəsi",
+      "Şəbəkə üzərindən məlumatların sürətli ötürülməsi",
+      "Yalnız istifadəçi məlumatlarının qorunması"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Elektron imzanın qarşısını almaq üçün hansı üsul tətbiq olunur?",
+    "options": [
+      "Şifrələmə və məxfiliyin təmin edilməsi",
+      "Yalnız məlumatların şəbəkə üzərindən ötürülməsi",
+      "Məlumatların yalnız internet üzərindən göndərilməsi",
+      "Yalnız şəbəkə təhlükəsizliyi"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Elektron imza ilə hansı hüquqi sənədlər təsdiqlənə bilər?",
+    "options": [
+      "Elektron müqavilələr, bəyanatlar",
+      "Yalnız fiziki sənədlər",
+      "Məlumatların yalnız şəbəkə üzərindən göndərilməsi",
+      "Yalnız dövlət sənədləri"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Elektron imzanın hüquqi etibarlılığı necə təmin edilir?",
+    "options": [
+      "İmzanın doğruluğunun təsdiqlənməsi",
+      "Yalnız məlumatların internet üzərindən ötürülməsi",
+      "İmzanın yalnız fiziki mühafizəsi",
+      "Məlumatların yalnız şəbəkə üzərindən ötürülməsi"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "\"RAM\" nəyi ifadə edir?",
+    "options": [
+      "Yalnız informasiya emalı üçün istifadə olunan sabit yaddaş",
+      "Kompüterin müvəqqəti yaddaşı",
+      "Yalnız məlumatların təhlükəsiz saxlanmasını təmin edən yaddaş",
+      "Məlumatların avtomatik şifrələnməsi üçün yaddaş"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Məlumatların itirilməsi riskinin azaldılması üçün hansı üsul istifadə olunur?",
+    "options": [
+      "Şifrələmə",
+      "Yedəkləmə (Backup)",
+      "İnternet üzərindən məlumat paylaşımı",
+      "Yalnız şəbəkə qorunması"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Kriptografiyanın əsas məqsədi nədir?",
+    "options": [
+      "Məlumatları şifrələyərək onların məxfiliyini təmin etmək",
+      "Məlumatların yalnız internet üzərindən ötürülməsini",
+      "Məlumatların şəbəkə üzərindən asanlıqla ötürülməsi",
+      "Yalnız məlumatların saxlanmasını təmin etmək"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "\"ROM\" nəyi ifadə edir?",
+    "options": [
+      "Yalnız oxumaq üçün istifadə olunan yaddaşdır",
+      "Kompüterin müvəqqəti yaddaşı",
+      "Yalnız məlumatların təhlükəsizliyini təmin edən yaddaş",
+      "Məlumatların avtomatik şifrələnməsi üçün yaddaş"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Müasir fərdi kompyuterlərdə neçə cür əməli yaddaş tipi istifadə olunur?",
+    "options": [
+      "5",
+      "3",
+      "2",
+      "4"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "\"Wi-Fi\" nədir?",
+    "options": [
+      "Qapalı mühitdəki məlumatların ötürülməsi üçün kabelsiz texnologiya",
+      "İnternet şəbəkəsini təmin edən kabelli sistem",
+      "Yalnız telefonlarda istifadə edilən internet əlaqəsidir",
+      "Yalnız məlumatların şifrələnməsi üçün istifadə olunur"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "İnformasiya texnologiyalarında \"Cloud Storage\" nədir?",
+    "options": [
+      "İnternetdə məlumatların saxlanması üçün istifadə olunan texnologiya",
+      "Yalnız məlumatları qorumaq məqsədilə istifadə olunur",
+      "Yalnız məlumatları kompüterdə saxlamağa yönəlmişdir",
+      "Fiziki olaraq informasiya saxlama sistemidir"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Kompüter şəbəkələrinin əsas təyinatı nədir?",
+    "options": [
+      "İnformasiyanı arxivləşdirmək",
+      "İnformasiya təhlükəsizliyini təmin etmək",
+      "İnformasiyanı bir kompüterdən digərinə ötürmək",
+      "Müxtəlif qurğuların proqramlaşdırılması"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "HTML nədir?",
+    "options": [
+      "İnternet server",
+      "Hiper mətnlərin tanınma dili",
+      "Proqramlaşdırma dili",
+      "E-mail ünvanı"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Windows 10 əməliyyat sisteminin standart proqramı deyil?",
+    "options": [
+      "Snipping Tool",
+      "Clipper",
+      "Magnifier",
+      "Wordpad"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Kriptografiya nəyi ifadə edir?",
+    "options": [
+      "Məlumatların saxlanmasını və emalını",
+      "Məlumatların şifrələnməsi və açılması prosesini",
+      "Məlumatların yalnız fiziki qorunmasını",
+      "Məlumatların yalnız sürətli ötürülməsini"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Hansı tədbir məlumatların mühafizəsinin qorunmasında vacibdir?",
+    "options": [
+      "Antivirus proqramlarının istifadəsi",
+      "Yalnız məlumatların saxlama yeri",
+      "Məlumatların yalnız fiziki qorunması",
+      "Məlumatların yalnız internet üzərindən ötürülməsi"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "İnformasiya mühafizəsinin əsas çətinliklərindən biri nədir?",
+    "options": [
+      "Məlumatların şifrələnməsi",
+      "Şəbəkə trafikinin idarə edilməsi",
+      "Məlumatların qorunmasını təmin edərkən istifadəçi rahatlığını pozmamaq",
+      "Məlumatların yalnız internet üzərindən ötürülməsi"
+    ],
+    "answer": 2
+  },
+  
+  {
+    "question": "Süni intellektin tətbiq sahələrindən biri hansıdır?",
+    "options": [
+      "Məlumatların şifrələnməsi",
+      "Avtomobil istehsalı",
+      "Məlumatların yalnız saxlanması",
+      "Yalnız oyun sənayesi"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Hansı sahə süni intellektin inkişafında əsas rol oynayır?",
+    "options": [
+      "Elektronika",
+      "Psixologiya",
+      "Biologiya",
+      "Statistika və verilənlər elmi"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Süni intellektin inkişafında \"Big Data\" nın rolu nədir?",
+    "options": [
+      "Məlumatların şifrələnməsini təmin etmək",
+      "Verilənlərin böyük həcmdə toplanması və işlənməsi",
+      "Kompüterlərin əməliyyat sistemlərini qorumaq",
+      "Yalnız oyun sənayesində istifadə olunur"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Süni intellektdə \"Natural Language Processing\" (Təbii Dilin Emalı) nədir?",
+    "options": [
+      "İnsan dillərində məlumatın təhlili və emalı",
+      "Məlumatların şifrələnməsi",
+      "Avtomatik maşın öyrənməsi",
+      "Yalnız robotların idarə olunmas"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Süni intellektin istifadəsi hansı sahədə daha çox faydalıdır?",
+    "options": [
+      "Məlumatların təhlükəsizliyində",
+      "İnsanları əvəz etmək",
+      "Tibb, avtomatlaşdırılmış sistemlər və oyun sənayesi",
+      "Yalnız əyləncə sahəsində"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "DRAM (Dynamic random access memory) nədir?",
+    "options": [
+      "Statik əməli yaddaş",
+      "İxtiyari müraciətli yaddaş",
+      "Oxumaq üçün istifadə olunan yaddaş",
+      "Dinamik ixtiyari müraciətli yaddaş"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "\"Expert System\" nədir?",
+    "options": [
+      "Mütəxəssislərdən alınan biliklərlə çalışan proqram",
+      "Yalnız məlumatları avtomatik olaraq şifrələyən sistem",
+      "İnsan beyni ilə müqayisə olunan maşın",
+      "Təkcə məlumatları saxlama sistemidir"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Süni intellektin inkişafı üçün hansı əsas amil lazımdır?",
+    "options": [
+      "Yalnız yüksək sürətli kompüterlər",
+      "Böyük həcmdə verilənlər və güclü hesablama resursları",
+      "Yalnız insan təcrübəsi",
+      "Yalnız müəyyən şəbəkələr"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Süni intellektin sosial məsələlərə təsiri nədir?",
+    "options": [
+      "İnsanları tamamilə əvəz etməsi",
+      "İş yerlərinin azaldılması və yeni iş sahələrinin yaranması",
+      "Yalnız texnologiyanın inkişafını təmin etmək",
+      "Yalnız əyləncəyə yönəlik tətbiqlər"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sistemi nədir?",
+    "options": [
+      "İnsan mütəxəssislərinin yerini tutan bir proqram təminatı",
+      "Yalnız məlumatları saxlayan və emal edən proqram",
+      "Məlumatların şifrələnməsi üçün istifadə olunan sistem",
+      "Yalnız məlumatları təhlil edən və hesabat hazırlayan proqram"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Ekspert sistemlərinin ən əsas komponentləri hansılardır?",
+    "options": [
+      "Məlumat bazası və alqoritm",
+      "Məlumat bazası, nəticə çıxarma alqoritmi və istifadəçi interfeysi",
+      "İnternet bağlantısı və məlumat bazası",
+      "Yalnız istifadəçi interfeysi"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "SRAM - Static RAM nədir?",
+    "options": [
+      "Statik əməli yaddaş",
+      "İxtiyari müraciətli yaddaş",
+      "Oxumaq üçün istifadə olunan yaddaş",
+      "Dinamik ixtiyari müraciətli yaddaş"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Ekspert sistemlərinin əsas çatışmazlığı nədir?",
+    "options": [
+      "Yalnız verilənlər bazasının olması",
+      "İnsan mütəxəssislərinin proqramlaşdırılması çətinliyi",
+      "Məlumatların avtomatik işlənməsi",
+      "Yalnız məlumatların təhlükəsizliyini təmin etmək"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sistemində \"Inference Engine\" nədir?",
+    "options": [
+      "Məlumatları şifrələyən sistem",
+      "Məlumatları analiz edən və nəticə çıxaran proqram",
+      "Məlumatların saxlanmasını təmin edən komponent",
+      "Yalnız məlumatların vizuallaşdırılmasını təmin edən alət"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sistemlərinin istifadə sahələri hansılardır?",
+    "options": [
+      "Təsadüfi verilənlər toplanması",
+      "Tibb, maliyyə, mühəndislik və hüquq sahələri",
+      "Yalnız məlumatların saxlanması üçün istifadə olunur",
+      "Yalnız oyun sahəsində istifadə olunur"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "\"Expert System Shell\" nədir?",
+    "options": [
+      "Ekspert sisteminin bir hissəsi olmayan məlumat bazası",
+      "Ekspert sistemini qurmağa kömək edən proqram və alətlər",
+      "Yalnız məlumatların təhlükəsizliyini təmin edən proqram",
+      "Kompüterin fiziki hissələrini idarə edən proqram"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sistemlərinin əsas üstünlüyü nədir?",
+    "options": [
+      "Yalnız məlumatları şifrələyir",
+      "İnsan mütəxəssisləri əvəz edə bilmək və mürəkkəb qərar vermə proseslərini sürətləndirmək",
+      "Kompüterin fiziki idarəetməsini təmin edir",
+      "Yalnız məlumatları saxlayır"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sisteminin yaradılmasında əsas çətinliklərdən biri nədir?",
+    "options": [
+      "İnsan mütəxəssislərinin tapılması",
+      "Bilginin düzgün şəkildə proqramlaşdırılması və təmsil edilməsi",
+      "Yalnız böyük verilənlər bazasının qurulması",
+      "Məlumatların şifrələnməsi"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sistemində \"Expert Knowledge\" nəyi ifadə edir?",
+    "options": [
+      "Kompüterlərin fiziki imkanları",
+      "İnsan mütəxəssislərinin sahəyə dair bilikləri",
+      "Yalnız statistik məlumatlar",
+      "Verilənlər bazasında saxlanılan məlumatlar"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sisteminin tətbiq sahəsi olan tibb sahəsində necə istifadə olunur?",
+    "options": [
+      "Xəstələrin məlumatlarını yalnız saxlamaq",
+      "Diaqnoz qoyulması və müalicə planlarının hazırlanması",
+      "Xəstələrin əməliyyatlarını həyata keçirmək",
+      "Tibb mütəxəssislərinin yerini tamamilə əvəz etmək"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sistemlərinin yaradılmasında hansı mərhələ ən vacibdir?",
+    "options": [
+      "Məlumatların avtomatik olaraq şifrələnməsi",
+      "İnsan mütəxəssislərindən biliklərin toplanması",
+      "Yalnız məlumatların analizi",
+      "Kompüterin fiziki sistemlərinin inkişafı"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnternet neçənci ildə yaranıb?",
+    "options": [
+      "1960",
+      "1965",
+      "1970",
+      "1958"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İnformasiya təhlükəsizliyi nəyi təmin edir?",
+    "options": [
+      "Yalnız məlumatların saxlanmasını",
+      "Məlumatların qorunmasını və etibarlılığını",
+      "Yalnız proqram təminatının işləməsini",
+      "Yalnız məlumatların şifrələnməsini"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sistemlərinin istifadəçi ilə əlaqəsi necə qurulur?",
+    "options": [
+      "Yalnız texniki dəstək vasitəsilə",
+      "İnteraktiv istifadəçi interfeysi vasitəsilə",
+      "Məlumatların yalnız avtomatik olaraq şifrələnməsi",
+      "Yalnız vizual məlumatlar ilə"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Ekspert sistemləri istifadə edərək mütəxəssislərin yerini tutmaq mümkünmüdür?",
+    "options": [
+      "Bəli, ekspert sistemləri mütəxəssisləri tamamilə əvəz edə bilir",
+      "Xeyr, mütəxəssislərin təcrübəsini və yaradıcılığını əvəz etmək mümkün deyil",
+      "Yalnız müəyyən sahələrdə mümkündür",
+      "Ekspert sistemləri yalnız qərar vermə prosesini sürətləndirir, mütəxəssisləri əvəz etməz"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "İnformasiya təhlükəsizliyinin ən əsas məqsədi nədir?",
+    "options": [
+      "Məlumatların sürətli emalını təmin etmək",
+      "Məlumatların məxfiliyini, bütövlüyünü və əlçatanlığını qorumaq",
+      "Yalnız məlumatların saxlanmasını təmin etmək",
+      "İnternet təhlükəsizliyini təmin etmək"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiya təhlükəsizliyinin üç əsas prinsipi hansılardır?",
+    "options": [
+      "Güvənlik, etibarlılıq, sürət",
+      "Məxfilik, bütövlük, əlçatanlıq",
+      "Məxfiliyi təmin etmək, sürət, optimallaşdırma",
+      "Verilənlər bazası, şifrələmə, təhlükəsizlik"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Süni intellektlə bağlı əsas təhlükəsizlik riski nədir?",
+    "options": [
+      "Yalnız informasiya texnologiyalarının inkişafı",
+      "İnsan hüquqlarının pozulması",
+      "Avtomatik maşınların qərar vermə gücü",
+      "Yalnız məlumatların şifrələnməsi"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Şifrləmə (Encryption) nədir?",
+    "options": [
+      "Məlumatların kodlaşdırılması və yalnız müəyyən istifadəçilər tərəfindən oxunması üçün dəyişdirilməsi",
+      "Məlumatların internetdə təhlükəsiz şəkildə ötürülməsi",
+      "Yalnız məlumatların fiziki təhlükəsizliyinin təmin edilməsi",
+      "Kompüter sistemlərində yalnız əməliyyat sisteminin qorunması"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "\"Antivirus\" proqramı nədir?",
+    "options": [
+      "Zərərli proqramlardan kompüteri qorumağa və onları aradan qaldırmağa kömək edən proqram",
+      "Şəbəkə təhlükəsizliyini təmin edən proqram",
+      "Məlumatların təhlükəsizliyini təmin edən bir alət",
+      "Yalnız istifadəçi məlumatlarının şifrələnməsini təmin edən proqram"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Verilənlərin bütövlüyü nəyi təmin edir?",
+    "options": [
+      "Məlumatların tamlığının və dəqiqliyinin qorunması",
+      "Məlumatların yalnız şifrələnməsini",
+      "Məlumatların yalnız təhlükəsiz şəkildə saxlanmasını",
+      "Məlumatların fiziki qorunmasını"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Şəbəkə təhlükəsizliyində \"VPN\" nədir?",
+    "options": [
+      "Virtual Məxfi Şəbəkə, istifadəçilərin şəbəkə üzərindən məlumatları təhlükəsiz şəkildə ötürməsi üçün istifadə olunur",
+      "Yalnız məlumatların şifrələnməsi",
+      "Şəbəkə resurslarını təhlil edən proqram",
+      "Məlumatların itirilməsi riskini azaldan alət"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Hansı metod məlumatların təhlükəsizliyini qorumaq üçün istifadə olunur?",
+    "options": [
+      "Sosial mühəndislik",
+      "Şifrələmə və təhlükəsiz serverlərdən istifadə",
+      "İnternet üzərindən məlumat paylaşımı",
+      "Yalnız məlumatların fiziki qorunması"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Məlumatların məxfiliyini təmin edən ən əsas üsul hansıdır?",
+    "options": [
+      "Şifrələmə",
+      "Yalnız istifadəçi məlumatlarının saxlanması",
+      "İnternetə qoşulma",
+      "Sosial mühəndislik"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "İnformasiya mühafizəsi nəyi təmin edir?",
+    "options": [
+      "Məlumatların yalnız təhlükəsiz şəkildə saxlanmasını",
+      "Məlumatların qorunması və zədələnmədən qorunması",
+      "Məlumatların yalnız şifrələnməsini",
+      "İnternetə qoşulmanın sürətini artırmaq"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiya mühafizəsinin əsas məqsədi nədir?",
+    "options": [
+      "Məlumatların fiziki olaraq qorunması",
+      "Məlumatların məxfilik, bütövlük və əlçatanlığını təmin etmək",
+      "Məlumatların yalnız fiziki mühafizəsi",
+      "Məlumatların yalnız şifrələnməsi"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiya mühafizəsinin tətbiqi hansı sahələrdə vacibdir?",
+    "options": [
+      "Yalnız kompyuter oyunlarında",
+      "Tibb, maliyyə və dövlət sahələrində",
+      "Yalnız sosial şəbəkələrdə",
+      "Yalnız istifadəçi məlumatlarının saxlanması"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Hansı tədbir məlumatların mühafizəsi üçün ən əsasdır?",
+    "options": [
+      "Məlumatların şifrələnməsi",
+      "Məlumatların itirilməsi üçün tədbirlər",
+      "Məlumatların yalnız saxlanması",
+      "İnternetin sürətini artırmaq"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Məlumatların qorunması üçün hansı hüquqi qaydalar tətbiq edilir?",
+    "options": [
+      "Yalnız verilənlər bazasının qorunması",
+      "Verilənlərin qorunması ilə bağlı qanun və tənzimləmələr",
+      "Kompüter sistemlərinin sürətini artırmaq",
+      "Məlumatların yalnız vizual qorunması"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiya mühafizəsinin fiziki tərəfi nəyi əhatə edir?",
+    "options": [
+      "Məlumatların şifrələnməsini",
+      "Məlumatların saxlama yerlərinin qorunması, məlumatların fiziki qorunması",
+      "Məlumatların analizi və şəbəkə trafikinin idarə edilməsi",
+      "Yalnız internet təhlükəsizliyini təmin etmək"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Hansı alət məlumatların mühafizəsini təmin edən proqramlardandır?",
+    "options": [
+      "Antivirus proqramları",
+      "Yalnız şəbəkə trafikinə müdaxilə etmək",
+      "Yalnız məlumatların şifrələnməsi üçün istifadə olunan alətlər",
+      "Yalnız fiziki təhlükəsizlik üçün istifadə edilən cihazlar"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "İnformasiya mühafizəsi üçün hansı texnologiya geniş istifadə olunur?",
+    "options": [
+      "Şifrələmə və VPN",
+      "Yalnız sosial mühəndislik",
+      "Yalnız məlumatların saxlanması",
+      "Yalnız mütəxəssislərdən alınan biliklərin qorunması"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Hansı vasitə məlumatların təhlükəsizliyini artırmaq üçün istifadə olunur?",
+    "options": [
+      "VPN (Virtual Məxfi Şəbəkə)",
+      "Yalnız sosial mühəndislik",
+      "İnternetə qoşulmanın sürətinin artırılması",
+      "Məlumatların yalnız saxlama yeri"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Verilənlərin təhlükəsizliyini təmin etmək üçün hansı tədbir məsləhət görülür?",
+    "options": [
+      "Məlumatların yalnız fiziki qorunması",
+      "Şifrələmə və təhlükəsiz məlumat ötürülməsi",
+      "Yalnız məlumatların internet üzərindən paylaşılması",
+      "Kompüterlərin sürətinin artırılması"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Şifrələmə metodlarının əsas məqsədi nədir?",
+    "options": [
+      "Məlumatları yalnız internetdə qorumaq",
+      "Məlumatların yalnız fiziki mühafizəsini təmin etmək",
+      "Məlumatları oxunmaz hala gətirərək, yalnız icazəli istifadəçilərin oxumasına imkan yaratmaq",
+      "Yalnız şəbəkə trafiki ilə bağlı təhlükəsizlik tədbirlərini görmək"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İnformasiya mühafizəsinin tələbləri hansı sahələri əhatə edir?",
+    "options": [
+      "Yalnız sosial mühəndislik",
+      "Məlumatların şifrələnməsi, məxfiliyi və bütövlüyü",
+      "Yalnız internet təhlükəsizliyi",
+      "Yalnız məlumatların fiziki qorunması"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Elektron imza nəyi təmin edir?",
+    "options": [
+      "Məlumatların məxfiliyini",
+      "Məlumatın dəyişdirilmədiyini və doğruluğunu təsdiqləyir",
+      "Yalnız məlumatların fiziki qorunmasını",
+      "Məlumatların yalnız internet üzərindən ötürülməsini"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Elektron imza ilə adi imza arasındakı əsas fərq nədir?",
+    "options": [
+      "Elektron imza yalnız kağız üzərində istifadə edilir",
+      "Elektron imza yalnız rəqəmsal şəkildə istifadə olunur və hüquqi qüvvəyə malikdir",
+      "Elektron imza yalnız sosial şəbəkələrdə istifadə edilir",
+      "Elektron imza yalnız internet şəbəkəsi üçün nəzərdə tutulur"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Elektron imza hansı texnologiya ilə yaradılır?",
+    "options": [
+      "Şifrələmə texnologiyaları",
+      "Antivirus proqramları",
+      "Yalnız məlumatların saxlanması üçün proqramlar",
+      "Şəbəkə əlaqələrinin sürətini artırmaq üçün alətlər"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Elektron imza hansı hallarda hüquqi qüvvəyə malikdir?",
+    "options": [
+      "Yalnız dövlət sənədlərində",
+      "Elektron imzanın qanuni şəxs tərəfindən yaradılmasında",
+      "Yalnız şəbəkə üzərindən göndərilən məlumatlarda",
+      "Yalnız fiziki mühafizə olunan məlumatlar üçün"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Alqoritmin nəticəsindən sonra B - nin qiymətini tapın. C=3 B=C+5 B=B/2 B=B+3 B=B+8",
+    "options": [
+      "5",
+      "3",
+      "15",
+      "10"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Şərtdən asılı olaraq yerinə yetirilən alqoritm hansıdır?",
+    "options": [
+      "Budaqlanan",
+      "Kütləvi",
+      "Dövrü",
+      "Xətti"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Bir - birinin ardınca yerinə yetirilən addımlar ardıcıllığından ibarət alqoritm hansıdır?",
+    "options": [
+      "Xətti",
+      "Kütləvi",
+      "Budaqlanan",
+      "Dövrü"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Aşağıdakılardan hansı alqoritmin quruluşuna görə növüdür?",
+    "options": [
+      "Müəyyənlik",
+      "Tamlıq",
+      "Budaqlanan",
+      "Nəticəlilik"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Hansı alqoritmlər şərtin yerinə yetirilin-yetirilməməsinə görə müxtəlif istiqamətlərdə davam edir?",
+    "options": [
+      "Dövrü",
+      "Xətti",
+      "Heç biri",
+      "Budaqlanan"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Alqoritmdə təkrarlanmalar varsa o hansı tipdir?",
+    "options": [
+      "Dövrü",
+      "Şaxəli",
+      "Xətti",
+      "Budaqlanan"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Aşağıdakı alqoritmi yerinə yetirəndən sonra C hansı qiyməti alacaq? C=25 B=85 B=B-C C=C-B",
+    "options": [
+      "60",
+      "35",
+      "-35",
+      "-45"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Aşağıdakı alqoritm yerinə yetirildikdən sonra A dəyişəni hansı qiyməti alacaq? B=12 A=14+B B=B+A A=B+2",
+    "options": [
+      "12",
+      "16",
+      "26",
+      "40"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "2-lik say sistemində ən kiçik 3 rəqəmli ədəd hansıdır?",
+    "options": [
+      "100",
+      "111",
+      "222",
+      "101"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "İkilik say sistemində hansı rəqəmlərdən istifadə olunur?",
+    "options": [
+      "0 və 2",
+      "0 və 1",
+      "1 və 2",
+      "0,1,2"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Səkkizlik say sistemində ən böyük dördrəqəmli ədəd hansıdır?",
+    "options": [
+      "9999",
+      "7777",
+      "7654",
+      "7788"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "8-lik say sistemində axırıncı rəqəm hansıdır?",
+    "options": [
+      "7",
+      "8",
+      "9",
+      "1"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "” İnformatika” termini hansı sözlərin birləşməsindən yaranıb?",
+    "options": [
+      "İnformatika və avtomatika",
+      "İnformasiya və avtomatika",
+      "İnformasiya və energetika",
+      "İnformasiya və informatika"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiyanın ən kiçik ölçü vahidi hansıdır?",
+    "options": [
+      "Bayt",
+      "KB",
+      "Bit",
+      "MB"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İnformasiyanın xassələri hansılardır? 1-Aktuallıq 2-Təzadlıq 3-Obyektivlik 4-Adekvatlıq 5-Dəyişənlik 6- Tamlıq 7-Müəyyənlik 8-Diskretlik",
+    "options": [
+      "1,3,4,6",
+      "1,2,5,7,8",
+      "1,2,3,7",
+      "3,5,6,8"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Yalnız çıxış qurğularını müəyyən edin.",
+    "options": [
+      "Printer , proyektor, monitor",
+      "Skaner, siçan, plotter",
+      "Klaviatura, monitor, proyektor",
+      "Digitayzer, veb-kamera, maus"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Qabarit ölçülərinə və məhsuldarlığına görə komputerlərin növlərinə aid deyil:",
+    "options": [
+      "Meynfreymlər",
+      "Mikro komputerlər",
+      "Masaüstü komputerlər",
+      "Minikomputerlər"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İkinci nəsil komputerlərin element bazasını nə təşkil edirdi?",
+    "options": [
+      "BİS VƏ ÇBİS",
+      "Tranzistorlar",
+      "İnteqral sxemlər",
+      "Elektron lampalar"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Biometrik mühafizə sistemlərinə aid deyil:",
+    "options": [
+      "Barmaq izinə görə tanıma",
+      "Üzün təsvirinə görə tanıma",
+      "Nitqin özəlliklərinə görə tanıma",
+      "Fin-koda görə tanıma"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Uyğunluğu müəyyən edin: 1. Obyektivlik 2. Tamlıq 3. Aktuallıq A. Obyektin vəziyyəti haqqında düzgün qərar qəbul etmək üçün kifayət olması B. İnformasiyanın bir şəxsin fikirindən asılı olmaması C. İnformasiyanın bir neçə mənbədən üst-üstə düşərək uyğun olması D. İnformasiyanın cari zamana uyğun olması",
+    "options": [
+      "1-a,c 2-b, 3-d",
+      "1-b, 2-a, 3-d",
+      "1-b, 2-a, 3-c",
+      "1-b, 2-a,c, 3-d"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiya proseslərinə aid deyil.",
+    "options": [
+      "İnformasiyanın saxlanması",
+      "İnformasiyanın kodlaşdırılması",
+      "İnformasiyanın qəbulu",
+      "İnformasiyanın ötürülməsi"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Səs informasiyasını başqa necə adlandırırlarar?",
+    "options": [
+      "Vizual",
+      "Audial",
+      "Dad",
+      "Qoxu"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Aşağıdakılardan biri əməliyyyat sistemi deyil?",
+    "options": [
+      "Unix",
+      "Linux",
+      "Safari",
+      "Mac OS"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Yalnız daxiletmə qurğularını müəyyən edin:",
+    "options": [
+      "Kamera, printer, mikrofon",
+      "Manitor,plotter,printer",
+      "Qrafiki planşet ,siçan, manitor",
+      "Klaviatura, kamera, skaner"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Fərdi komputerlərin növlərinə aid deyil:",
+    "options": [
+      "Masaüstü komputerlər",
+      "Super komputerlər",
+      "Ovuciçi komputerlər",
+      "Notbuk"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Üçüncü nəsil komputerlərin elemet bazasını ............ təşkil edirdi.",
+    "options": [
+      "İnteqral sxemlər",
+      "BİS və ÇBİS",
+      "Elektron lampalar",
+      "Tranzistorlar"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Sağlam insan həyatı boyu daha çox hansı növ informasiya alır?",
+    "options": [
+      "Görmə informasiyası",
+      "Səs informasiyası",
+      "Dad informasiyası",
+      "Qoxu informasiyası"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Taktil informasiya hansı duyğu orqanı vasitəsilə alınır?",
+    "options": [
+      "Qulaq",
+      "Burun",
+      "Dəri",
+      "Dil"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Aşağıdakılardan hansı informasiya prosesinə aid deyil?",
+    "options": [
+      "İnformasiyanın qəbulu",
+      "İnformasiyanın ötrülməsi",
+      "İnformasiyanın emalı",
+      "İnformasiyanın aktuallığı"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Komputerdə saxlanılan verilənlərə və proqramlara zərər vuran proqramlara ............ proqramlar deyilir?",
+    "options": [
+      "Komputer virusları",
+      "Doktorlar",
+      "Soxulcanlar",
+      "Ziyanverici"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Komputerdə virusların çoxalmasına mane olmaq və virus hücumlarının qarşısını almaq üçün nədən istifadə olunur?",
+    "options": [
+      "Komputer viruslarından",
+      "Ziyanverici proqramlardan",
+      "Antivirus proqramlarından",
+      "Biometrik üsullarından"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "“Komputer hücumları mümkün olan yerlərdəki dəyişikliklərə nəzarət edir” – bu xüsusiyyət hansı antivirus proqramına aiddir?",
+    "options": [
+      "Doktorlar",
+      "Detektorlar",
+      "vaksinlər",
+      "Müfəttişlər"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Doktorlar.................",
+    "options": [
+      "Təkcə yoluxmuş faylları aşkarlamır,həm də onları ilkin vəziyyətinə qaytarmğa çalışır.",
+      "Hər hansı məlum virusa yoluxmuş faylları aşkarlamağa imkan verir.",
+      "Virusların çoxalma və zərərvurma məqsədilə əməliyyat sisteminəetdikləri müraciətləri tutur.",
+      "İş qabiliyyətlərini saxlamaqla proqramları elə dəyişdirir ki, onlar virusa yoluxmuş kimi görünsün."
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Uyğunluğu müəyyən edin: 1. Rastr qrafikası 2. Vektor qrafikası a) Adobe Freehand b) Skencil c) GİMP d) Adobe Flash e) Corel Painter",
+    "options": [
+      "1-a,c,e  ; 2-b,d",
+      "1-b,c; 2-a,d,e",
+      "1-b,d ; 2-a,c,e",
+      "1-a,d  ; 2-b,c,d"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Hansı obyektdən insan səs informasiyası qəbul edir?",
+    "options": [
+      "Kitabda yazılan faktlardan",
+      "Güclü yağışın yağmasından",
+      "Günəş şüasından",
+      "Meyvələrin rəngindən"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Aşağıdakılardan hansı informasiyanın ötürülməsi vasitəsi deyil?",
+    "options": [
+      "Telefon",
+      "Televizor",
+      "Maqnit disk",
+      "Radio"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İnformatikada əlifbanın gücü hansı hərflə işarə olunur?",
+    "options": [
+      "B",
+      "N",
+      "M",
+      "A"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Detektorlar.................",
+    "options": [
+      "Təkcə yoluxmuş faylları aşkarlamır,həm də onları ilkin vəziyyətinə qaytarmğa çalışır.",
+      "Hər hansı məlum virusa yoluxmuş faylları aşkarlamağa imkan verir.",
+      "Virusların çoxalma və zərərvurma məqsədilə əməliyyat sisteminəetdikləri müraciətləri tutur.",
+      "İş qabiliyyətlərini saxlamaqla proqramları elə dəyişdirir ki, onlar virusa yoluxmuş kimi görünsün."
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Aşağıdakı antivirus proqramlarından hansı ödənişsizdir?",
+    "options": [
+      "Dr.web",
+      "Panda Titanium",
+      "Avast!",
+      "VirusScan"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Nəyi informasiya prosesi hesab etmək olar?",
+    "options": [
+      "Evlərin tikilməsi",
+      "Cinayətin açılması",
+      "Kitab çapını",
+      "Elektrik enerjisinin istehsalı"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "İnformasiyanı saxlamaq üçün ən mükəmməl vasitə nədir?",
+    "options": [
+      "kitab",
+      "fləş kart",
+      "perfokart",
+      "insan beyni"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Aşağıdakılardan hansı Hartli düsturudur?",
+    "options": [
+      "N=2m",
+      "N=2b",
+      "N=2a",
+      "N=2i"
+    ],
+    "answer": 3
+  },
+  {
+    "question": ".Belə əlaqə zamanı birinci cədvəlin çoxlu yazısı, o biri cədvəlin bir yazısı ilə əlaqələndirilir. Cədvəllər arası əlaqənin hansı növünə aiddir?",
+    "options": [
+      "“Birin-birə” (one-to-one)-1:1",
+      "“Birin-çoxa” (one-to-many)-1:Ç",
+      "“Çoxun- birə” (many-to-one)-Ç:1",
+      "“Çoxun-çoxa” (many-to-many)-Ç:Ç"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "İki və daha çox komputerin informasiya mübadiləsi məqsədi ilə bir-birinə qoşulması nə adlanır?",
+    "options": [
+      "Komputer şəbəkəsi",
+      "Verilənlər bazası",
+      "Komputerlər toplusu",
+      "Komputer sistemi"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Bir rayon, şəhər və ya bölgə çərçivəsindəki çoxlu sayda lokal şəbəkələrin birləşməsindən əmələ gələn şəbəkə necə adlanır?",
+    "options": [
+      "Regional",
+      "Qlobal",
+      "Lokal",
+      "İnternet"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Qlobal şəbəkə qısaca olaraq belə yazılır.",
+    "options": [
+      "MAN",
+      "CAN",
+      "WAN",
+      "LAN"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Hansılar aktiv şəbəkə avadanlıqlarıdır?",
+    "options": [
+      "Koaksial kabel, modem, komputer",
+      "Telefon kabeli, optik-lifli kabel, kaoksial kabel",
+      "Kommutator, toparlayıcı, şlüz",
+      "Modem, RG-45 bağlayıcısı, router"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Elektrik şəbəkəsindən qidalanmayan avadanlıqlar necə adlanır?",
+    "options": [
+      "Şəbəkə",
+      "Körpü",
+      "Passiv avadanlıqlar",
+      "Aktiv avadanlıqlar"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Şəbəkə nömrələri eyni olan(eyni protokolla işləyən) şəbəkələri birləşdirmək üçün hansı qurğudan istifadə edilir?",
+    "options": [
+      "Switch",
+      "Bridge",
+      "HUB",
+      "Router"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Aşağıdakılardan hansılar simsiz rabitə imkanı yaradır? 1-Router 2-Wifi 3-Fiber optik kabel 4-UTP kabel 5-IRDA 6-Bluetooth",
+    "options": [
+      "1,3,4",
+      "2,4,6",
+      "1,2,5",
+      "2,5,6"
+    ],
+    "answer": 3
+  }
+];
+
+const manualNextButton = document.getElementById('manual-next-btn'); // yeni manual düymə
+
+// Shuffle function to randomize questions
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+// Shuffle questions and options
+const shuffledQuestions = shuffleArray([...questions]);
+shuffledQuestions.forEach(q => {
+    const correctAnswer = q.options[q.answer];
+    shuffleArray(q.options);
+    q.answer = q.options.indexOf(correctAnswer);
+});
+
+// Use ALL shuffled questions
+const selectedQuestions = [...questions];   // bütün 250 sual
+
+// Sonra növbəti suallar eyni qaydada işləyəcək
+
+// DOM elements
+const startContainer = document.querySelector('.start-container');
+const quizContainer = document.getElementById('quiz-container');
+const resultContainer = document.getElementById('result-container');
+const questionElement = document.getElementById('question');
+const optionsContainer = document.getElementById('options-container');
+const nextButton = document.getElementById('next-btn');
+const timerBar = document.getElementById('timer-bar');
+const progressElement = document.getElementById('progress');
+const scoreElement = document.getElementById('score');
+const startButton = document.getElementById('start-btn');
+const restartButton = document.getElementById('restart-btn');
+
+let currentQuestionIndex = 0;
+let score = 0;
+let timer;
+let timeLeft = 20;
+let answerSelected = false;
+
+// Start quiz
+startButton.addEventListener('click', startQuiz);
+restartButton.addEventListener('click', startQuiz);
+
+const stopTimerButton = document.getElementById('stop-timer-btn');
+
+stopTimerButton.addEventListener('click', () => {
+    clearInterval(timer);
+    stopTimerButton.disabled = true; // birdən çox dəfə basılmasın deyə
+});
+
+function showQuestion() {
+    answerSelected = false;
+    resetState();
+    const currentQuestion = selectedQuestions[currentQuestionIndex];
+    questionElement.textContent = currentQuestion.question;
+
+    manualNextButton.style.display = 'inline-block';
+    stopTimerButton.disabled = false; // burda yenidən aktivləşdiririk
+
+    progressElement.textContent = `Question ${currentQuestionIndex + 1} of ${selectedQuestions.length}`;
+
+    currentQuestion.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.classList.add('option-btn');
+        button.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + index)}</span>${option}`;
+        button.addEventListener('click', () => selectAnswer(index));
+        optionsContainer.appendChild(button);
+    });
+
+    startTimer();
+}
+
+// Manual keçid üçün
+manualNextButton.addEventListener('click', () => {
+    if (!answerSelected) {
+        answerSelected = true;
+        clearInterval(timer);
+        nextQuestion();
+    }
+});
+
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    startContainer.style.display = 'none';
+    resultContainer.style.display = 'none';
+    quizContainer.style.display = 'block';
+    showQuestion();
+}
+
+function showQuestion() {
+    answerSelected = false;
+    resetState();
+    const currentQuestion = selectedQuestions[currentQuestionIndex];
+    questionElement.textContent = currentQuestion.question;
+
+    manualNextButton.style.display = 'inline-block'; // manual düymə görünür
+
+    progressElement.textContent = `Question ${currentQuestionIndex + 1} of ${selectedQuestions.length}`;
+
+    currentQuestion.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.classList.add('option-btn');
+        button.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + index)}</span>${option}`;
+        button.addEventListener('click', () => selectAnswer(index));
+        optionsContainer.appendChild(button);
+    });
+
+    startTimer();
+}
+
+function startTimer() {
+    timeLeft = 40; // əvvəl 20 idi
+    timerBar.style.width = '100%';
+    timerBar.style.transition = 'none';
+    timerBar.offsetHeight;
+    timerBar.style.transition = 'width 1s linear';
+
+    timer = setInterval(() => {
+        timeLeft--;
+        timerBar.style.width = `${(timeLeft / 40) * 100}%`; // 40 saniyəlik faiz hesabı
+
+        if (timeLeft <= 0 && !answerSelected) {
+            clearInterval(timer);
+            timeUp();
+        }
+    }, 1000);
+}
+
+function timeUp() {
+    answerSelected = true;
+    const currentQuestion = selectedQuestions[currentQuestionIndex];
+    const options = optionsContainer.querySelectorAll('.option-btn');
+    options[currentQuestion.answer].classList.add('correct');
+
+    options.forEach(option => {
+        option.disabled = true;
+    });
+
+    // növbəti suala keç (1 saniyə sonra)
+    setTimeout(() => {
+        nextQuestion();
+    }, 1000);
+
+    manualNextButton.style.display = 'none'; // manual düyməni gizlət
+}
+
+function selectAnswer(selectedIndex) {
+    if (answerSelected) return;
+    answerSelected = true;
+
+    clearInterval(timer);
+    const currentQuestion = selectedQuestions[currentQuestionIndex];
+    const options = optionsContainer.querySelectorAll('.option-btn');
+
+    options.forEach(option => {
+        option.disabled = true;
+    });
+
+    if (selectedIndex === currentQuestion.answer) {
+        options[selectedIndex].classList.add('correct');
+        score++;
+    } else {
+        options[selectedIndex].classList.add('incorrect');
+        options[currentQuestion.answer].classList.add('correct');
+    }
+
+    // növbəti suala keç (1 saniyə sonra)
+    setTimeout(() => {
+        nextQuestion();
+    }, 1000);
+
+    manualNextButton.style.display = 'none'; // manual düyməni gizlət
+}
+
+function resetState() {
+    clearInterval(timer);
+    while (optionsContainer.firstChild) {
+        optionsContainer.removeChild(optionsContainer.firstChild);
+    }
+}
+
+function nextQuestion() {
+    // Əgər artıq cavab seçilibsə və növbəti sual artıq göstərilibsə, təkrar etmə
+    if (!answerSelected) return;
+
+    currentQuestionIndex++;
+    answerSelected = false; // yenidən cavab verə bilsin
+
+    if (currentQuestionIndex < selectedQuestions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+manualNextButton.addEventListener('click', () => {
+    if (!answerSelected) {
+        answerSelected = true;
+        clearInterval(timer);
+        nextQuestion();
+    }
+});
+
+
+function showResult() {
+    quizContainer.style.display = 'none';
+    resultContainer.style.display = 'block';
+    scoreElement.textContent = `Your score: ${score} out of ${selectedQuestions.length}`;
+}
+
+    </script>
+</body>
+</html>
